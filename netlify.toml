@@ -1,0 +1,17 @@
+# Netlify builds SpecAI straight from this repository: no build step.
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# Keep repo-only files off the live site.
+[[redirects]]
+  from = "/scripts/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README.md"
+  to = "/404"
+  status = 404
+  force = true

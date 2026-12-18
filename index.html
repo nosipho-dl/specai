@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>SpecAI: Tech news and learning in one place</title>
+  <meta name="description" content="SpecAI keeps you informed: leading tech news from around the world and across Africa, news for your field, and trusted courses to keep learning.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#leading">Skip to the news</a>
+
+  <header class="masthead">
+    <div class="wrap">
+      <div class="topbar">
+        <p class="wordmark"><a href="./" aria-label="SpecAI home">Spec<span>AI</span></a></p>
+        <nav class="site-nav" aria-label="Site">
+          <a href="./" aria-current="page">News</a>
+          <a href="courses.html">Courses</a>
+          <a href="about.html">About</a>
+        </nav>
+      </div>
+
+      <h1>Everything you need to stay informed in tech, in one place.</h1>
+      <p class="lede">SpecAI is an all-in-one information hub for people who work and learn in tech. Read the day's leading stories, follow tech news from around the world and across Africa, keep up with your own field, and find <a href="courses.html">trusted courses</a> when you want to go deeper. Every story opens on the publisher's own site.</p>
+
+      <p class="news-status" id="status" aria-live="polite">Loading the latest news…</p>
+
+      <nav class="jump" aria-label="On this page">
+        <a href="#leading">Leading stories</a>
+        <a href="#world">Worldwide</a>
+        <a href="#africa">Africa</a>
+        <a href="#fields">By field</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap news">
+    <section id="leading" class="news-section" aria-labelledby="leading-h" tabindex="-1">
+      <h2 id="leading-h" class="section-heading">Leading stories</h2>
+      <p class="section-note">The newest top story from each of the world's major tech newsrooms, across every field.</p>
+      <ol id="leading-list" class="lead-grid"></ol>
+    </section>
+
+    <div class="columns">
+      <section id="world" class="news-section" aria-labelledby="world-h">
+        <h2 id="world-h" class="section-heading">Tech news worldwide</h2>
+        <p class="section-note">All the latest from global tech newsrooms, newest first.</p>
+        <ol id="world-list" class="headlines"></ol>
+        <button type="button" class="more" id="world-more" hidden>Show more worldwide news</button>
+      </section>
+
+      <section id="africa" class="news-section" aria-labelledby="africa-h">
+        <h2 id="africa-h" class="section-heading">Tech news from Africa</h2>
+        <p class="section-note">Startups, policy, telecoms and more from newsrooms across the continent.</p>
+        <ol id="africa-list" class="headlines"></ol>
+        <button type="button" class="more" id="africa-more" hidden>Show more news from Africa</button>
+      </section>
+    </div>
+
+    <section id="fields" class="news-section" aria-labelledby="fields-h">
+      <h2 id="fields-h" class="section-heading">News by field</h2>
+      <p class="section-note">The same fields as our <a href="courses.html">courses</a>. Read up on what's new, then keep learning.</p>
+      <nav class="chips" id="field-chips" aria-label="Fields"></nav>
+      <div id="field-grid" class="field-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p><strong>SpecAI links, it doesn't copy.</strong> Headlines come from each publisher's public news feed, and every story opens on their site. We don't host or reproduce their articles.</p>
+      <p>Your browser only talks to this site until you follow a link. News feeds are fetched by our server, not your device.</p>
+      <p class="credit">SpecAI is developed by <strong>ScratchXI</strong>. <a href="about.html">About SpecAI</a></p>
+    </div>
+  </footer>
+
+  <script src="js/resources.js"></script>
+  <script src="js/news.js"></script>
+</body>
+</html>

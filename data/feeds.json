@@ -1,0 +1,86 @@
+{
+  "_comment": "News sources for the SpecAI home page. Read by scripts/fetch_news.py and netlify/functions/news.mjs. region: global | africa. topics: SPECAI_TOPICS names every story from this feed belongs to. lead: true makes its newest story eligible for 'Leading stories'. Keyword rules below add further topics per headline.",
+
+  "feeds": [
+    { "source": "The Verge",              "url": "https://www.theverge.com/rss/index.xml",            "region": "global", "topics": [], "lead": true },
+    { "source": "Ars Technica",           "url": "https://feeds.arstechnica.com/arstechnica/index",   "region": "global", "topics": [], "lead": true },
+    { "source": "TechCrunch",             "url": "https://techcrunch.com/feed/",                      "region": "global", "topics": [], "lead": true },
+    { "source": "Wired",                  "url": "https://www.wired.com/feed/rss",                    "region": "global", "topics": [], "lead": true },
+    { "source": "BBC News",               "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",  "region": "global", "topics": [], "lead": true },
+    { "source": "MIT Technology Review",  "url": "https://www.technologyreview.com/feed/",            "region": "global", "topics": [], "lead": true },
+    { "source": "Rest of World",          "url": "https://restofworld.org/feed/latest",               "region": "global", "topics": [], "lead": true },
+    { "source": "Engadget",               "url": "https://www.engadget.com/rss.xml",                  "region": "global", "topics": [] },
+    { "source": "The Register",           "url": "https://www.theregister.com/headlines.atom",        "region": "global", "topics": [] },
+    { "source": "ZDNET",                  "url": "https://www.zdnet.com/news/rss.xml",                "region": "global", "topics": [] },
+
+    { "source": "TechCabal",              "url": "https://techcabal.com/feed/",                       "region": "africa", "topics": [], "lead": true },
+    { "source": "Disrupt Africa",         "url": "https://disruptafrica.com/feed/",                   "region": "africa", "topics": [], "lead": true },
+    { "source": "TechCentral",            "url": "https://techcentral.co.za/feed/",                   "region": "africa", "topics": [] },
+    { "source": "MyBroadband",            "url": "https://mybroadband.co.za/news/feed",               "region": "africa", "topics": [] },
+    { "source": "Tech Africa News",       "url": "https://techafricanews.com/feed/",                  "region": "africa", "topics": [] },
+    { "source": "Ventureburn",            "url": "https://ventureburn.com/feed/",                     "region": "africa", "topics": [] },
+    { "source": "WeeTracker",             "url": "https://weetracker.com/feed/",                      "region": "africa", "topics": [] },
+    { "source": "TechTrends Kenya",       "url": "https://techtrendske.co.ke/feed/",                  "region": "africa", "topics": [] },
+
+    { "source": "KDnuggets",              "url": "https://www.kdnuggets.com/feed",                    "region": "global", "topics": ["Data science"] },
+    { "source": "FlowingData",            "url": "https://flowingdata.com/feed",                      "region": "global", "topics": ["Data science"] },
+    { "source": "R-bloggers",             "url": "https://www.r-bloggers.com/feed/",                  "region": "global", "topics": ["Data science"] },
+    { "source": "Databricks",             "url": "https://www.databricks.com/feed",                   "region": "global", "topics": ["Data science"] },
+
+    { "source": "Google AI",              "url": "https://blog.google/technology/ai/rss/",            "region": "global", "topics": ["Machine learning & AI"] },
+    { "source": "OpenAI",                 "url": "https://openai.com/news/rss.xml",                   "region": "global", "topics": ["Machine learning & AI"] },
+    { "source": "Hugging Face",           "url": "https://huggingface.co/blog/feed.xml",              "region": "global", "topics": ["Machine learning & AI"] },
+    { "source": "MarkTechPost",           "url": "https://www.marktechpost.com/feed/",                "region": "global", "topics": ["Machine learning & AI"] },
+
+    { "source": "The GitHub Blog",        "url": "https://github.blog/feed/",                         "region": "global", "topics": ["Programming"] },
+    { "source": "Stack Overflow Blog",    "url": "https://stackoverflow.blog/feed/",                  "region": "global", "topics": ["Programming"] },
+    { "source": "InfoQ",                  "url": "https://www.infoq.com/feed",                        "region": "global", "topics": ["Programming"] },
+    { "source": "Real Python",            "url": "https://realpython.com/atom.xml",                   "region": "global", "topics": ["Programming"] },
+    { "source": "Rust Blog",              "url": "https://blog.rust-lang.org/feed.xml",               "region": "global", "topics": ["Programming"] },
+
+    { "source": "Smashing Magazine",      "url": "https://www.smashingmagazine.com/feed/",            "region": "global", "topics": ["Web development"] },
+    { "source": "web.dev",                "url": "https://web.dev/feed.xml",                          "region": "global", "topics": ["Web development"] },
+    { "source": "Mozilla Hacks",          "url": "https://hacks.mozilla.org/feed/",                   "region": "global", "topics": ["Web development"] },
+    { "source": "CSS-Tricks",             "url": "https://css-tricks.com/feed/",                      "region": "global", "topics": ["Web development"] },
+
+    { "source": "Planet PostgreSQL",      "url": "https://planet.postgresql.org/rss20.xml",           "region": "global", "topics": ["Databases & SQL"] },
+    { "source": "PlanetScale",            "url": "https://planetscale.com/blog/feed.atom",            "region": "global", "topics": ["Databases & SQL"] },
+    { "source": "MongoDB",                "url": "https://www.mongodb.com/blog/rss",                  "region": "global", "topics": ["Databases & SQL"] },
+
+    { "source": "AWS News Blog",          "url": "https://aws.amazon.com/blogs/aws/feed/",            "region": "global", "topics": ["Cloud & DevOps"] },
+    { "source": "Kubernetes",             "url": "https://kubernetes.io/feed.xml",                    "region": "global", "topics": ["Cloud & DevOps"] },
+    { "source": "The New Stack",          "url": "https://thenewstack.io/feed/",                      "region": "global", "topics": ["Cloud & DevOps"] },
+    { "source": "DevOps.com",             "url": "https://devops.com/feed/",                          "region": "global", "topics": ["Cloud & DevOps"] },
+
+    { "source": "Krebs on Security",      "url": "https://krebsonsecurity.com/feed/",                 "region": "global", "topics": ["Cybersecurity"] },
+    { "source": "BleepingComputer",       "url": "https://www.bleepingcomputer.com/feed/",            "region": "global", "topics": ["Cybersecurity"] },
+    { "source": "The Hacker News",        "url": "https://feeds.feedburner.com/TheHackersNews",       "region": "global", "topics": ["Cybersecurity"] },
+    { "source": "Dark Reading",           "url": "https://www.darkreading.com/rss.xml",               "region": "global", "topics": ["Cybersecurity"] },
+
+    { "source": "Quanta Magazine",        "url": "https://www.quantamagazine.org/mathematics/feed/",  "region": "global", "topics": ["Maths & statistics"] },
+    { "source": "Statistical Modeling",   "url": "https://statmodeling.stat.columbia.edu/feed/",      "region": "global", "topics": ["Maths & statistics"] },
+    { "source": "John D. Cook",           "url": "https://www.johndcook.com/blog/feed/",              "region": "global", "topics": ["Maths & statistics"] },
+    { "source": "ScienceDaily",           "url": "https://www.sciencedaily.com/rss/computers_math.xml", "region": "global", "topics": ["Maths & statistics", "News & research"] },
+
+    { "source": "The Pragmatic Engineer", "url": "https://blog.pragmaticengineer.com/rss/",           "region": "global", "topics": ["Careers"] },
+    { "source": "LeadDev",                "url": "https://leaddev.com/rss.xml",                       "region": "global", "topics": ["Careers"] },
+    { "source": "Computerworld",          "url": "https://www.computerworld.com/careers/feed/",       "region": "global", "topics": ["Careers"] },
+
+    { "source": "MIT News",               "url": "https://news.mit.edu/rss/topic/computers",          "region": "global", "topics": ["News & research"] },
+    { "source": "IEEE Spectrum",          "url": "https://spectrum.ieee.org/feeds/feed.rss",          "region": "global", "topics": ["News & research"] }
+  ],
+
+  "_rules": "Case-insensitive regular expressions matched against each headline. A match adds the topic. Keep them simple: they run in both Python and JavaScript.",
+  "rules": {
+    "Data science":          "\\b(data scien\\w*|analytics|data analys\\w*|pandas|jupyter|data engineer\\w*|dataset\\w*|big data|visuali[sz]ation)\\b",
+    "Machine learning & AI": "\\b(ai|a\\.i\\.|artificial intelligence|machine learning|deep learning|llms?|gpt[\\w.-]*|chatgpt|openai|anthropic|claude|gemini|neural|chatbots?|generative|agents?|agentic|copilot|deepmind|nvidia)\\b",
+    "Programming":           "\\b(programming|programmers?|developers?|coding|code|python|javascript|typescript|rust|golang|java|kotlin|swift|c\\+\\+|github|open[- ]source|compiler|api|sdk)\\b",
+    "Web development":       "\\b(web ?dev\\w*|css|html|javascript|react|vue|svelte|next\\.js|front[- ]?end|browsers?|chrome|firefox|safari|websites?|wordpress)\\b",
+    "Databases & SQL":       "\\b(databases?|sql|postgres\\w*|mysql|mongodb|sqlite|redis|data warehouse|snowflake|oracle)\\b",
+    "Cloud & DevOps":        "\\b(cloud|aws|azure|google cloud|kubernetes|docker|devops|serverless|data cent(?:er|re)s?|outages?|hyperscalers?)\\b",
+    "Cybersecurity":         "\\b(security|cyber\\w*|hack\\w*|breach\\w*|ransomware|malware|phishing|vulnerabilit\\w*|exploit\\w*|cve-\\d+|zero-day|spyware|scam\\w*|fraud|leak\\w*)\\b",
+    "Maths & statistics":    "\\b(math\\w*|statistic\\w*|probability|theorem|equation\\w*|algebra|geometry|calculus|quantum)\\b",
+    "Careers":               "\\b(jobs?|hiring|hires|layoffs?|laid off|careers?|salar\\w*|talent|skills|workers?|workforce|employ\\w*|internships?|bootcamps?|recruit\\w*|remote work)\\b",
+    "News & research":       "\\b(research\\w*|study|studies|scientists?|paper|university|universities|lab|breakthrough)\\b"
+  }
+}

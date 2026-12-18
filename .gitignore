@@ -1,0 +1,11 @@
+# Old build artifacts (Netlify now builds from the repo)
+deploy/
+specai-site.zip
+
+# Local tooling
+.claude/
+.netlify/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
