@@ -554,6 +554,44 @@ mark {
 }
 .course-link { font-weight: 600; }
 
+/* Thumbnails (served through this site; see netlify/functions/image.mjs) */
+.story.has-thumb {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0 1rem;
+  align-items: start;
+}
+.lead-story.has-thumb:not(.is-top) { grid-template-columns: 10rem minmax(0, 1fr); }
+.thumb {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumb-ph {
+  display: flex; align-items: flex-end;
+  width: 100%; height: 100%;
+  padding: 0.45rem 0.55rem;
+  background:
+    linear-gradient(135deg, transparent 0 55%, rgba(245, 213, 71, 0.22) 55% 100%),
+    var(--teal-deep);
+  color: #fff;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.15;
+}
+.lead-story.is-top.has-thumb {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 0 2rem;
+  align-items: center;
+}
+.is-top .thumb { aspect-ratio: 16 / 9; border-radius: 6px; }
+.is-top .thumb-ph { padding: 1rem 1.2rem; font-size: var(--step-2); }
+
 /* ---------- About ---------- */
 .prose { padding-top: 1rem; padding-bottom: 4rem; }
 .prose > section { max-width: 46rem; }
@@ -580,6 +618,10 @@ mark {
 
 @media (max-width: 899px) {
   .topbar { margin-bottom: 1.75rem; }
+  .lead-story.is-top.has-thumb { grid-template-columns: 1fr; }
+  .is-top .thumb { margin-bottom: 0.9rem; }
+  .story.has-thumb, .lead-story.has-thumb:not(.is-top) { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 0.85rem; }
+  .thumb-ph { font-size: 0.72rem; }
   .columns, .field-grid, .lead-grid { grid-template-columns: 1fr; }
   .section-heading { font-size: var(--step-2); }
 }

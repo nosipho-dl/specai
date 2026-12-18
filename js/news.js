@@ -11,6 +11,7 @@
   var LABEL = { "News & research": "Research" };
 
   var LEAD_COUNT = 5;
+  var FEATURED = 3;        // stories with a thumbnail at the top of each news column
   var LIST_STEP = 12;
   var FIELD_COUNT = 5;
 
@@ -66,6 +67,55 @@
     return a;
   }
 
+  // ---------- thumbnails ----------
+  // Images come through this site (/api/image), never straight from the
+  // publisher. Netlify's image service resizes them; if that fails we try the
+  // full image, then show the publisher's name instead.
+
+  // The image URL goes in the path as base64url; see netlify/functions/image.mjs.
+  function base64url(str) {
+    var bytes = new TextEncoder().encode(str), bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function proxied(item) { return "/api/image/" + base64url(item.image); }
+
+  function resized(item, w) {
+    return "/.netlify/images?url=" + encodeURIComponent(proxied(item)) + "&w=" + w + "&fm=webp&q=72";
+  }
+
+  function placeholder(item) {
+    var ph = el("span", "thumb-ph");
+    ph.appendChild(el("span", null, item.source));
+    return ph;
+  }
+
+  function thumb(item, width) {
+    var a = el("a", "thumb");
+    a.href = item.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.tabIndex = -1;                       // the headline is the link for keyboard
+    a.setAttribute("aria-hidden", "true"); // and screen-reader users
+    if (!item.image) { a.appendChild(placeholder(item)); return a; }
+
+    var img = document.createElement("img");
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.src = resized(item, width);
+    img.srcset = resized(item, width) + " 1x, " + resized(item, width * 2) + " 2x";
+    var tries = 0;
+    img.addEventListener("error", function () {
+      tries++;
+      if (tries === 1) { img.removeAttribute("srcset"); img.src = proxied(item); }
+      else if (img.parentNode) img.replaceWith(placeholder(item));
+    });
+    a.appendChild(img);
+    return a;
+  }
+
   function meta(item, showTopics) {
     var p = el("p", "story-meta");
     p.appendChild(el("span", "story-source", item.source));
@@ -79,13 +129,31 @@
     return p;
   }
 
-  function headline(item, showTopics) {
+  // thumbWidth: CSS pixels of the thumbnail, or 0 for a headline without one.
+  function headline(item, showTopics, thumbWidth) {
     var li = el("li", "story");
     var h = el("h3", "story-title");
     h.appendChild(storyLink(item));
-    li.appendChild(h);
-    li.appendChild(meta(item, showTopics));
+    if (!thumbWidth) {
+      li.appendChild(h);
+      li.appendChild(meta(item, showTopics));
+      return li;
+    }
+    li.className = "story has-thumb";
+    li.appendChild(thumb(item, thumbWidth));
+    var body = el("div", "story-body");
+    body.appendChild(h);
+    body.appendChild(meta(item, showTopics));
+    li.appendChild(body);
     return li;
+  }
+
+  // Move up to `n` stories that have images, from the first `look` stories, to
+  // the front, so the stories shown with thumbnails mostly have real pictures.
+  function featureFirst(items, n, look) {
+    var head = items.slice(0, look), picked = [], rest = [];
+    head.forEach(function (it) { (it.image && picked.length < n ? picked : rest).push(it); });
+    return picked.concat(rest, items.slice(look));
   }
 
   // Newest first, but no more than `perSource` from one publisher until others run out.
@@ -111,10 +179,12 @@
       .sort(function (a, b) { return a.date < b.date ? 1 : -1; })
       .slice(0, LEAD_COUNT);
     if (!lead.length) lead = items.filter(function (it) { return it.region === "global"; }).slice(0, LEAD_COUNT);
+    lead = featureFirst(lead, 1, lead.length);   // the big top story gets a picture if any has one
 
     lead.forEach(function (it, i) {
-      var li = headline(it, true);
-      li.className = "story lead-story" + (i === 0 ? " is-top" : "");
+      var li = headline(it, true, i === 0 ? 640 : 160);
+      li.classList.add("lead-story");
+      if (i === 0) li.classList.add("is-top");
       list.appendChild(li);
     });
     return lead;
@@ -126,8 +196,9 @@
     list.textContent = "";
     function more() {
       var first = null;
-      items.slice(shown, shown + LIST_STEP).forEach(function (it) {
-        var li = headline(it, showTopics);
+      items.slice(shown, shown + LIST_STEP).forEach(function (it, i) {
+        // In the columns, only stories with a real picture get a thumbnail.
+        var li = headline(it, showTopics, shown + i < FEATURED && it.image ? 128 : 0);
         first = first || li;
         list.appendChild(li);
       });
@@ -218,8 +289,8 @@
 
     var world = items.filter(function (it) { return it.region === "global" && it.general && !leadUrls[it.url]; });
     var africa = items.filter(function (it) { return it.region === "africa" && !leadUrls[it.url]; });
-    renderGrowing("world-list", "world-more", diverse(world, LIST_STEP, 3), true);
-    renderGrowing("africa-list", "africa-more", diverse(africa, LIST_STEP, 3), true);
+    renderGrowing("world-list", "world-more", featureFirst(diverse(world, LIST_STEP, 3), FEATURED, 8), true);
+    renderGrowing("africa-list", "africa-more", featureFirst(diverse(africa, LIST_STEP, 3), FEATURED, 8), true);
     renderFields(items);
 
     var sources = {};

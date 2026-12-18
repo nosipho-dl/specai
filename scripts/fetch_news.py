@@ -82,6 +82,50 @@ def clean_title(t):
     return re.sub(r"\s+", " ", t).strip()
 
 
+IMG_EXT = re.compile(r"\.(?:jpe?g|png|webp|gif|avif)(?:[?#]|$)", re.I)
+SKIP_IMG = re.compile(r"\.svgz?(?:[?#]|$)|/emoji/|gravatar\.com|feeds\.feedburner\.com|/pixel\.(?:gif|png)|\b1x1\.(?:gif|png)", re.I)
+IMG_TAG = re.compile(r"""<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']""", re.I)
+
+
+def feed_image(node):
+    """The image the publisher attached to this story in its feed, if any.
+
+    Looks at media:thumbnail, media:content (also inside media:group), image
+    enclosures, and finally the first <img> in the item's own description. Prefers
+    the smallest image at least 480px wide when the feed gives widths.
+    """
+    found = []  # (width or 0, url)
+    for c in node.iter():
+        name = local(c.tag)
+        url = (c.get("url") or c.get("href") or "").strip()
+        if not url:
+            continue
+        if name == "thumbnail" or (name == "content" and (c.get("medium") == "image" or (c.get("type") or "").startswith("image/") or IMG_EXT.search(url))):
+            pass
+        elif name in ("enclosure", "link") and (c.get("type") or "").startswith("image/"):
+            pass
+        else:
+            continue
+        try:
+            width = int(c.get("width") or 0)
+        except ValueError:
+            width = 0
+        found.append((width, url))
+    if not found:
+        for c in node:
+            if local(c.tag) in ("description", "summary", "encoded", "content") and c.text:
+                m = IMG_TAG.search(c.text)
+                if m:
+                    found.append((0, html.unescape(m.group(1))))
+                    break
+    # https only; no SVG (it can carry scripts) and no emoji or tracking pixels.
+    found = [(w, u) for w, u in found if u.startswith("https://") and not SKIP_IMG.search(u)]
+    if not found:
+        return ""
+    big = sorted((f for f in found if f[0] >= 480), key=lambda f: f[0])
+    return (big[0] if big else found[0])[1]
+
+
 def parse_feed(xml_bytes):
     root = ET.fromstring(xml_bytes)
     out = []
@@ -99,7 +143,7 @@ def parse_feed(xml_bytes):
                 link = guid if guid.startswith("http") else ""
         date = parse_date(child_text(node, "pubdate", "published", "updated", "date", "issued"))
         if title and link.startswith(("http://", "https://")):
-            out.append((title, link.strip(), date))
+            out.append((title, link.strip(), date, feed_image(node)))
     return out
 
 
@@ -128,7 +172,7 @@ def main():
                 continue
             entries = [e for e in entries if e[2] and cutoff <= e[2] <= now + timedelta(hours=2)]
             entries.sort(key=lambda e: e[2], reverse=True)
-            for title, link, date in entries[:PER_FEED]:
+            for title, link, date, image in entries[:PER_FEED]:
                 if link in seen:
                     continue
                 seen.add(link)
@@ -145,6 +189,7 @@ def main():
                     "topics": topics,
                     "lead": bool(feed.get("lead")),
                     "general": not feed["topics"],
+                    "image": image,
                 })
 
     items.sort(key=lambda i: i["date"], reverse=True)

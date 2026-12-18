@@ -19,6 +19,18 @@ The home page loads news from two places, in order:
 
 Visitors' browsers never contact the feed publishers; only the server or the script does.
 
+### Images
+
+Stories keep the image the publisher put in its feed (`media:thumbnail`, `media:content`, an image enclosure, or the first `<img>` in the feed's own description). SVGs, emoji and tracking pixels are skipped. Many African feeds don't include images; those stories show the publisher's name instead.
+
+Browsers load images from this site only. `netlify/functions/image.mjs` serves `/api/image/<base64url of the image URL>`:
+
+- it only serves images that appear in the current news, so it can't be used as an open proxy;
+- it checks the file's first bytes and only serves JPEG, PNG, GIF, WebP or AVIF;
+- Netlify's CDN caches each image for a week, so publishers are asked about once; nothing is stored permanently.
+
+The page asks Netlify's image service (`/.netlify/images`) for a resized WebP, falls back to the full image, then to the placeholder. Some publishers (FlowingData, MarkTechPost) refuse requests from other sites; they get the placeholder.
+
 ## Run it
 
 It's a static site with no build step and no dependencies.
@@ -77,7 +89,7 @@ The live news comes from the `/api/news` function, so it stays current without a
 
 ### Test the news function locally
 
-Node.js 24 is installed in `~/.local/opt` (with `node`, `npm` and `npx` linked in `~/.local/bin`). To run the whole site with the function, as Netlify does:
+Node.js 24 is installed in `~/.local/opt` (with `node`, `npm` and `npx` linked in `~/.local/bin`). To run the whole site with the functions and image resizing, as Netlify does:
 
 ```sh
 npx netlify-cli dev     # then open http://localhost:8888 and http://localhost:8888/api/news

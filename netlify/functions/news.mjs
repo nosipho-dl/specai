@@ -18,17 +18,19 @@ const TIMEOUT_MS = 8000;
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
+function decodeEntities(s) {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => {
+    if (e[0] === "#") {
+      const n = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return Number.isFinite(n) ? String.fromCodePoint(n) : m;
+    }
+    return ENTITIES[e.toLowerCase()] ?? m;
+  });
+}
+
+// Plain text of a feed field: unwrap CDATA, drop tags, decode entities.
 function decode(s) {
-  return s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => {
-      if (e[0] === "#") {
-        const n = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-        return Number.isFinite(n) ? String.fromCodePoint(n) : m;
-      }
-      return ENTITIES[e.toLowerCase()] ?? m;
-    })
+  return decodeEntities(s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, ""))
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -58,6 +60,51 @@ function link(xml) {
   return /^https?:\/\//.test(guid) ? guid : "";
 }
 
+const IMG_EXT = /\.(?:jpe?g|png|webp|gif|avif)(?:[?#]|$)/i;
+// https only; no SVG (it can carry scripts) and no emoji or tracking pixels.
+const SKIP_IMG = /\.svgz?(?:[?#]|$)|\/emoji\/|gravatar\.com|feeds\.feedburner\.com|\/pixel\.(?:gif|png)|\b1x1\.(?:gif|png)/i;
+
+function attr(attrs, name) {
+  const m = attrs.match(new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, "i"));
+  return m ? decode(m[1]) : "";
+}
+
+// The HTML carried in a feed field: CDATA sections are raw HTML, anything else
+// is entity-escaped HTML.
+function fieldHtml(s) {
+  return s.split(/(<!\[CDATA\[[\s\S]*?\]\]>)/)
+    .map((part) => (part.startsWith("<![CDATA[") ? part.slice(9, -3) : decodeEntities(part)))
+    .join("");
+}
+
+// The image the publisher attached to this story in its feed, if any. Same rules
+// as feed_image() in scripts/fetch_news.py.
+function feedImage(body) {
+  const found = [];
+  for (const m of body.matchAll(/<(?:[\w-]+:)?(thumbnail|content|enclosure|link)\b([^>]*)>/gi)) {
+    const name = m[1].toLowerCase(), a = m[2];
+    const url = attr(a, "url") || attr(a, "href");
+    if (!url) continue;
+    const type = attr(a, "type");
+    const ok = name === "thumbnail"
+      || (name === "content" && (attr(a, "medium") === "image" || type.startsWith("image/") || IMG_EXT.test(url)))
+      || ((name === "enclosure" || name === "link") && type.startsWith("image/"));
+    if (ok) found.push([parseInt(attr(a, "width"), 10) || 0, url]);
+  }
+  if (!found.length) {
+    for (const field of ["description", "summary", "encoded", "content"]) {
+      const htmlText = tag(body, [field]);
+      if (!htmlText) continue;
+      const m = fieldHtml(htmlText).match(/<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/i);
+      if (m) { found.push([0, decode(m[1])]); break; }
+    }
+  }
+  const usable = found.filter(([, u]) => u.startsWith("https://") && !SKIP_IMG.test(u));
+  if (!usable.length) return "";
+  const big = usable.filter(([w]) => w >= 480).sort((x, y) => x[0] - y[0]);
+  return (big[0] || usable[0])[1];
+}
+
 function parseFeed(xml) {
   const out = [];
   for (const m of xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
@@ -66,7 +113,7 @@ function parseFeed(xml) {
     const url = link(body);
     const raw = decode(tag(body, ["pubDate", "published", "updated", "date", "issued"]));
     const date = raw ? new Date(raw) : null;
-    if (title && url && date && !isNaN(date)) out.push({ title, url, date });
+    if (title && url && date && !isNaN(date)) out.push({ title, url, date, image: feedImage(body) });
   }
   return out;
 }
@@ -110,6 +157,7 @@ export default async () => {
           topics,
           lead: !!feed.lead,
           general: feed.topics.length === 0,
+          image: e.image,
         });
       });
   });
